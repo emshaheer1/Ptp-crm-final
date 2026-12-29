@@ -225,7 +225,6 @@ export function PtoStaffBlockCard<T>({
               )}
             </TableBody>
           </Table>
-        </div>
 
         <div className="mt-4 grid gap-3 rounded-lg border bg-slate-50 px-4 py-3 sm:grid-cols-3">
           <div className="rounded-md border bg-white px-3 py-2">

@@ -122,6 +122,7 @@ export function SalesTaxRecords({
   const cacheKey = sharedAcrossDiza
     ? dizaSharedCacheKey("sales-tax", dizaBrand ?? "taco-bell")
     : `sales-tax:records:${clientId}`;
+  const recordsUrl = `/api/sales-tax/records?clientId=${clientId}`;
   const cachedRecords = usePageCacheSnapshot<SalesTaxRecord[]>(cacheKey);
   const [records, setRecords] = useState<SalesTaxRecord[] | null>(null);
   const [showForm, setShowForm] = useState(false);
