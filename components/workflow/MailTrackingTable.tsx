@@ -13,7 +13,11 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { CrmClientSelect } from "@/components/ui/crm-client-select";
+import {
+  CrmClientSelect,
+  crmClientBusinessName,
+  toCrmClientOption,
+} from "@/components/ui/crm-client-select";
 import {
   Table,
   TableBody,
@@ -53,7 +57,7 @@ import { readPageCache } from "@/lib/page-cache";
 import { clientsPageCacheKey } from "@/lib/clients-page-cache";
 import { cn } from "@/lib/utils";
 
-type Client = { id: string; name: string };
+type Client = { id: string; name: string; companyName?: string | null };
 
 function displayCell(value: string | null | undefined) {
   if (value === null || value === undefined || value === "") return "—";
@@ -74,7 +78,7 @@ export function MailTrackingTable() {
   const confirm = useConfirm();
   const cachedClients = readPageCache<Client[]>(clientsPageCacheKey());
   const [clients, setClients] = useState<Client[]>(
-    cachedClients?.map((c) => ({ id: c.id, name: c.name })) ?? [],
+    cachedClients?.map(toCrmClientOption) ?? [],
   );
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState<MailTrackingRecord | null>(null);
@@ -99,7 +103,7 @@ export function MailTrackingTable() {
   useEffect(() => {
     if (!cachedClients) {
       fetch("/api/clients").then(async (r) => {
-        if (r.ok) setClients(await r.json());
+        if (r.ok) setClients((await r.json()).map(toCrmClientOption));
       });
     }
   }, [cachedClients]);
@@ -132,6 +136,7 @@ export function MailTrackingTable() {
       ...prev,
       clientId,
       clientName: client?.name ?? prev.clientName,
+      companyName: client ? crmClientBusinessName(client) : prev.companyName,
     }));
   }
 

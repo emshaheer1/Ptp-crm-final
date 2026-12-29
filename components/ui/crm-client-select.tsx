@@ -11,6 +11,24 @@ export type CrmClientOption = {
   companyName?: string | null;
 };
 
+export function crmClientBusinessName(
+  client: { companyName?: string | null } | null | undefined,
+) {
+  return client?.companyName?.trim() ?? "";
+}
+
+export function toCrmClientOption(client: {
+  id: string;
+  name: string;
+  companyName?: string | null;
+}): CrmClientOption {
+  return {
+    id: client.id,
+    name: client.name,
+    companyName: client.companyName ?? "",
+  };
+}
+
 type MenuPosition = {
   top: number;
   left: number;
@@ -38,12 +56,16 @@ export function CrmClientSelect({
   value,
   onValueChange,
   placeholder = "Select from CRM clients",
+  allowClear = false,
+  clearLabel = "No client",
 }: {
   id?: string;
   clients: CrmClientOption[];
   value: string;
   onValueChange: (clientId: string) => void;
   placeholder?: string;
+  allowClear?: boolean;
+  clearLabel?: string;
 }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -169,6 +191,29 @@ export function CrmClientSelect({
               </div>
             </div>
             <div className="max-h-60 overflow-y-auto p-1.5" role="listbox">
+              {allowClear && !query.trim() ? (
+                <button
+                  type="button"
+                  role="option"
+                  aria-selected={!value}
+                  className={cn(
+                    "relative flex w-full cursor-pointer items-center rounded-md py-2 pl-9 pr-3 text-left text-[12px] text-ink outline-none",
+                    "hover:bg-primary/10 hover:text-primary",
+                    !value && "bg-primary/10 text-primary",
+                  )}
+                  onClick={() => {
+                    onValueChange("");
+                    close();
+                  }}
+                >
+                  {!value ? (
+                    <span className="absolute left-2.5 flex h-4 w-4 items-center justify-center">
+                      <Check className="h-4 w-4 text-primary" />
+                    </span>
+                  ) : null}
+                  <span className="min-w-0 truncate text-muted-foreground">{clearLabel}</span>
+                </button>
+              ) : null}
               {visible.length === 0 ? (
                 <p className="px-2 py-2 text-[12px] text-muted-foreground">No clients found</p>
               ) : (

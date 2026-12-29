@@ -14,7 +14,11 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { CrmClientSelect } from "@/components/ui/crm-client-select";
+import {
+  CrmClientSelect,
+  crmClientBusinessName,
+  toCrmClientOption,
+} from "@/components/ui/crm-client-select";
 import {
   Select,
   SelectContent,
@@ -77,7 +81,7 @@ type AnnualReportTrackerRecord = {
   clientId: string | null;
 } & Record<AnnualReportTrackerFieldKey, string>;
 
-type Client = { id: string; name: string };
+type Client = { id: string; name: string; companyName?: string | null };
 
 const NOTE_FIELDS = new Set<AnnualReportTrackerFieldKey>(["registerAgent", "notes"]);
 
@@ -146,7 +150,7 @@ export default function AnnualReportTrackerPage() {
   });
   const cachedClients = readPageCache<Client[]>(clientsPageCacheKey());
   const [clients, setClients] = useState<Client[]>(
-    cachedClients?.map((c) => ({ id: c.id, name: c.name })) ?? [],
+    cachedClients?.map(toCrmClientOption) ?? [],
   );
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState<AnnualReportTrackerRecord | null>(null);
@@ -172,7 +176,7 @@ export default function AnnualReportTrackerPage() {
   useEffect(() => {
     if (!cachedClients) {
       fetch("/api/clients").then(async (r) => {
-        if (r.ok) setClients(await r.json());
+        if (r.ok) setClients((await r.json()).map(toCrmClientOption));
       });
     }
   }, [cachedClients]);
@@ -246,10 +250,11 @@ export default function AnnualReportTrackerPage() {
 
   function handleClientChange(clientId: string) {
     const client = clients.find((c) => c.id === clientId);
+    const businessName = crmClientBusinessName(client) || client?.name || "";
     setForm((prev) => ({
       ...prev,
       clientId,
-      companyName: toProfessionalCase(client?.name ?? prev.companyName),
+      companyName: client ? toProfessionalCase(businessName) : prev.companyName,
     }));
   }
 

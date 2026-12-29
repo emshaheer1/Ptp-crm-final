@@ -57,7 +57,7 @@ export function getCacheKeyForPath(href: string): string | null {
       defaultDizaBookkeepingMonth(),
     );
   }
-  if (path.startsWith("/tasks")) return "tasks:page";
+  if (path.startsWith("/tasks")) return "tasks:page:v2";
   if (path === "/notifications") return NOTIFICATIONS_LIST_CACHE_KEY;
   if (path === "/task-notifications") return TEAM_NOTIFY_CACHE_KEY;
   if (path === "/activity-log") return "activity-log:list";

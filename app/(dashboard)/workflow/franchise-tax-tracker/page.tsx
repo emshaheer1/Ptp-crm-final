@@ -14,7 +14,11 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { CrmClientSelect } from "@/components/ui/crm-client-select";
+import {
+  CrmClientSelect,
+  crmClientBusinessName,
+  toCrmClientOption,
+} from "@/components/ui/crm-client-select";
 import {
   Table,
   TableBody,
@@ -62,7 +66,7 @@ type FranchiseTaxTrackerRecord = {
   clientId: string | null;
 } & Record<FranchiseTaxTrackerFieldKey, string>;
 
-type Client = { id: string; name: string };
+type Client = { id: string; name: string; companyName?: string | null };
 
 const NOTE_FIELDS = new Set<FranchiseTaxTrackerFieldKey>(["comments", "additionalNotes"]);
 
@@ -112,7 +116,7 @@ export default function FranchiseTaxTrackerPage() {
   });
   const cachedClients = readPageCache<Client[]>(clientsPageCacheKey());
   const [clients, setClients] = useState<Client[]>(
-    cachedClients?.map((c) => ({ id: c.id, name: c.name })) ?? [],
+    cachedClients?.map(toCrmClientOption) ?? [],
   );
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState<FranchiseTaxTrackerRecord | null>(null);
@@ -136,7 +140,7 @@ export default function FranchiseTaxTrackerPage() {
   useEffect(() => {
     if (!cachedClients) {
       fetch("/api/clients").then(async (r) => {
-        if (r.ok) setClients(await r.json());
+        if (r.ok) setClients((await r.json()).map(toCrmClientOption));
       });
     }
   }, [cachedClients]);
@@ -175,10 +179,11 @@ export default function FranchiseTaxTrackerPage() {
 
   function handleClientChange(clientId: string) {
     const client = clients.find((c) => c.id === clientId);
+    const businessName = crmClientBusinessName(client) || client?.name || "";
     setForm((prev) => ({
       ...prev,
       clientId,
-      companyName: client?.name ?? prev.companyName,
+      companyName: client ? businessName : prev.companyName,
     }));
   }
 

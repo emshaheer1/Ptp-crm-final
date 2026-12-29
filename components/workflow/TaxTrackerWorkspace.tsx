@@ -75,7 +75,7 @@ import {
 import type { DizaBrand } from "@/lib/diza-brand";
 import { dizaSharedCacheKey } from "@/lib/diza-shared";
 import { WorkflowYearSelect } from "@/components/workflow/workflow-year-select";
-import { CrmClientSelect } from "@/components/ui/crm-client-select";
+import { CrmClientSelect, toCrmClientOption } from "@/components/ui/crm-client-select";
 import { TableOrderSelect } from "@/components/ui/table-order-select";
 import { firstRowTime, sortRowsByOrder, type TableOrder } from "@/lib/table-order";
 import { LockedClientNameField } from "@/components/clients/LockedClientNameField";
@@ -88,7 +88,7 @@ type TaxTrackerRecord = {
   clientId: string | null;
 } & Record<TaxTrackerFieldKey, string>;
 
-type Client = { id: string; name: string };
+type Client = { id: string; name: string; companyName?: string | null };
 
 const NOTE_FIELDS = new Set<TaxTrackerFieldKey>([
   "notesByPreparer",
@@ -199,7 +199,7 @@ export function TaxTrackerWorkspace({
   });
   const cachedClients = readPageCache<Client[]>(clientsPageCacheKey());
   const [clients, setClients] = useState<Client[]>(
-    cachedClients?.map((c) => ({ id: c.id, name: c.name })) ?? [],
+    cachedClients?.map(toCrmClientOption) ?? [],
   );
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState<TaxTrackerRecord | null>(null);
@@ -231,7 +231,7 @@ export function TaxTrackerWorkspace({
   useEffect(() => {
     if (scoped || cachedClients) return;
     fetch("/api/clients").then(async (r) => {
-      if (r.ok) setClients(await r.json());
+      if (r.ok) setClients((await r.json()).map(toCrmClientOption));
     });
   }, [cachedClients, scoped]);
 

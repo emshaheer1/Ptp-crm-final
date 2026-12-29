@@ -42,6 +42,7 @@ import { TableOrderSelect } from "@/components/ui/table-order-select";
 import { rowTime, sortRowsByOrder, type TableOrder } from "@/lib/table-order";
 import { useCachedFetch } from "@/hooks/use-cached-fetch";
 import { invalidateDeadlinePageCache, invalidatePageCache } from "@/lib/page-cache";
+import { CrmClientSelect } from "@/components/ui/crm-client-select";
 
 export type TaskItem = {
   id: string;
@@ -55,7 +56,7 @@ export type TaskItem = {
 };
 
 type User = { id: string; firstName: string; username: string; role: Role };
-type Client = { id: string; name: string };
+type Client = { id: string; name: string; companyName?: string | null };
 
 const TASK_STATUS_OPTIONS = [TaskStatus.PENDING, TaskStatus.COMPLETED] as const;
 
@@ -83,7 +84,7 @@ function TasksManagerContent() {
   const view = parseTaskView(searchParams.get("view"));
 
   const { data: bootstrap, loading } = useCachedFetch<TasksBootstrap>({
-    cacheKey: "tasks:page",
+    cacheKey: "tasks:page:v2",
     url: "/api/tasks/page-data",
   });
 
@@ -343,22 +344,15 @@ function TasksManagerContent() {
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label>Client (optional)</Label>
-                <Select
+                <Label htmlFor="task-client">Client (optional)</Label>
+                <CrmClientSelect
+                  id="task-client"
+                  clients={clients}
                   value={form.clientId}
-                  onValueChange={(v) => setForm({ ...form, clientId: v })}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select client" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {clients.map((c) => (
-                      <SelectItem key={c.id} value={c.id}>
-                        {c.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                  onValueChange={(clientId) => setForm({ ...form, clientId })}
+                  placeholder="Select client"
+                  allowClear
+                />
               </div>
               <div className="space-y-2">
                 <Label>Due Date</Label>

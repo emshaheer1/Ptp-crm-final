@@ -31,7 +31,7 @@ export const getCachedTaskFormOptions = () =>
           orderBy: { firstName: "asc" },
         }),
         prisma.client.findMany({
-          select: { id: true, name: true },
+          select: { id: true, name: true, companyName: true },
           orderBy: { name: "asc" },
         }),
       ]);
@@ -42,7 +42,7 @@ export const getCachedTaskFormOptions = () =>
       );
       return { users, clients };
     },
-    ["task-form-options-all-roles"],
+    ["task-form-options-all-roles-v2"],
     { revalidate: 120, tags: [CACHE_TAGS.taskFormOptions, CACHE_TAGS.clients] }
   )();
 

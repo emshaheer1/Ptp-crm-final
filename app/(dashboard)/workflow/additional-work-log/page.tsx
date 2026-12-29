@@ -31,7 +31,7 @@ import {
   tableNameClassName,
 } from "@/components/ui/table";
 import { InlineTableLoader } from "@/components/ui/loading";
-import { CrmClientSelect } from "@/components/ui/crm-client-select";
+import { CrmClientSelect, toCrmClientOption } from "@/components/ui/crm-client-select";
 import { TableToolbar } from "@/components/ui/table-toolbar";
 import { StatusCell } from "@/components/ui/status-cell";
 import { MoneyCell } from "@/components/ui/money-cell";
@@ -82,7 +82,7 @@ type WorkLog = {
   remarks: string | null;
 };
 
-type Client = { id: string; name: string };
+type Client = { id: string; name: string; companyName?: string | null };
 
 const emptyForm = {
   workDate: "",
@@ -126,7 +126,7 @@ export default function AdditionalWorkLogPage() {
   const confirm = useConfirm();
   const cachedClients = readPageCache<Client[]>(clientsPageCacheKey());
   const [clients, setClients] = useState<Client[]>(
-    cachedClients?.map((c) => ({ id: c.id, name: c.name })) ?? [],
+    cachedClients?.map(toCrmClientOption) ?? [],
   );
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState<WorkLog | null>(null);
@@ -159,7 +159,7 @@ export default function AdditionalWorkLogPage() {
   useEffect(() => {
     if (!cachedClients) {
       fetch("/api/clients").then(async (r) => {
-        if (r.ok) setClients(await r.json());
+        if (r.ok) setClients((await r.json()).map(toCrmClientOption));
       });
     }
   }, [cachedClients]);

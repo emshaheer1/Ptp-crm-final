@@ -60,7 +60,7 @@ export function prefetchClients(category?: ClientCategory) {
 }
 
 export function prefetchTasksPage() {
-  prefetchJson("tasks:page", "/api/tasks/page-data");
+  prefetchJson("tasks:page:v2", "/api/tasks/page-data");
 }
 
 export function prefetchNotifications() {
