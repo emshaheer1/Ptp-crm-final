@@ -1,0 +1,923 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  ADMIN
+  MANAGER
+  EMPLOYEE
+}
+
+enum TaskStatus {
+  PENDING
+  COMPLETED
+}
+
+enum DeadlineWorkStatus {
+  PENDING
+  COMPLETED
+}
+
+enum TaxDeadlineStatus {
+  UPCOMING
+  DUE_SOON
+  OVERDUE
+  FILED
+}
+
+enum NotificationType {
+  TASK_ASSIGNED
+  TASK_ASSIGNED_ALERT
+  TAX_DEADLINE
+  BOOKKEEPING_DEADLINE
+  SALES_TAX_DEADLINE
+  PAYROLL_DEADLINE
+  PAYROLL_TAX_DEADLINE
+  ADDITIONAL_WORK_LOG
+  PTO_DENIED
+  TASK_DUE
+  TEAM_NOTIFY
+}
+
+enum ClientStatus {
+  ACTIVE
+  INACTIVE
+  PROSPECT
+}
+
+enum ClientCategory {
+  BUSINESS
+  INDIVIDUAL
+  DIZA
+}
+
+enum TaxTrackerKind {
+  OLD
+  NEW
+}
+
+enum FilingStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  FILED
+  OVERDUE
+}
+
+enum PaySchedule {
+  WEEKLY
+  BI_WEEKLY
+  MONTHLY
+  SEMI_MONTHLY
+  QUARTERLY
+  YEARLY
+}
+
+enum PayrollStatus {
+  NOT_STARTED
+  OVERDUE
+  FILED
+}
+
+enum BookkeepingSchedule {
+  MONTHLY
+  QUARTERLY
+  ANNUALLY
+}
+
+enum BookkeepingRecordStatus {
+  PENDING
+  NOT_STARTED
+  IN_PROGRESS
+  COMPLETED
+}
+
+enum DizaBookkeepingStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+}
+
+enum BudgetBillingFrequency {
+  MONTHLY
+  ANNUAL
+}
+
+enum BudgetSubscriptionStatus {
+  ACTIVE
+  INACTIVE
+  CANCELLED
+  PENDING
+}
+
+enum ActivityAction {
+  CREATE
+  UPDATE
+  DELETE
+  SEEN
+}
+
+enum PersonalTodoStatus {
+  PENDING
+  COMPLETED
+}
+
+enum PersonalTodoPriority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum WorkHistoryActionType {
+  CREATED
+  UPDATED
+  DELETED
+  STATUS_CHANGED
+  NOTES
+  OTHER
+}
+
+enum ChatConversationType {
+  DIRECT
+  GROUP
+}
+
+model User {
+  id                   String         @id @default(cuid())
+  username             String         @unique
+  email                String?        @unique
+  passwordHash         String
+  firstName            String
+  role                 Role
+  lastSeenAt           DateTime?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  assignedTasks Task[]        @relation("AssignedTasks")
+  createdTasks  Task[]        @relation("CreatedTasks")
+  loginSessions LoginSession[]
+  notifications Notification[]
+  sentTeamNotifications Notification[] @relation("TeamNotifySender")
+  activityLogs  ActivityLog[]
+  activityLogLastViewedAt DateTime?
+  chatParticipations ChatParticipant[]
+  chatMessages       ChatMessage[]
+  createdConversations ChatConversation[] @relation("ChatConversationCreator")
+  completedDeadlineWork DeadlineWorkItem[] @relation("DeadlineWorkCompletedBy")
+  personalTodos         PersonalTodo[]
+  personalNotes         PersonalNote[]
+  workHistoryEntries    WorkHistoryEntry[]
+}
+
+model ChatConversation {
+  id          String               @id @default(cuid())
+  type        ChatConversationType
+  name        String?
+  createdById String
+  createdBy   User                 @relation("ChatConversationCreator", fields: [createdById], references: [id], onDelete: Cascade)
+  directKey   String?              @unique
+  createdAt   DateTime             @default(now())
+  updatedAt   DateTime             @updatedAt
+  participants ChatParticipant[]
+  messages     ChatMessage[]
+
+  @@index([updatedAt(sort: Desc)])
+  @@index([type])
+}
+
+model ChatParticipant {
+  id             String           @id @default(cuid())
+  conversationId String
+  conversation   ChatConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  userId         String
+  user           User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  joinedAt       DateTime         @default(now())
+  lastReadAt     DateTime?
+
+  @@unique([conversationId, userId])
+  @@index([userId])
+}
+
+model ChatMessage {
+  id             String           @id @default(cuid())
+  conversationId String
+  conversation   ChatConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  senderId       String
+  sender         User             @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  body           String
+  replyToId      String?
+  replyTo        ChatMessage?     @relation("MessageReplies", fields: [replyToId], references: [id], onDelete: SetNull)
+  replies        ChatMessage[]    @relation("MessageReplies")
+  forwarded      Boolean          @default(false)
+  pinnedAt       DateTime?
+  deletedAt      DateTime?
+  createdAt      DateTime         @default(now())
+  attachments    ChatAttachment[]
+
+  @@index([conversationId, createdAt])
+  @@index([senderId])
+  @@index([replyToId])
+  @@index([conversationId, pinnedAt])
+}
+
+model ChatAttachment {
+  id         String      @id @default(cuid())
+  messageId  String
+  message    ChatMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  fileName   String
+  mimeType   String
+  sizeBytes  Int
+  storageKey String
+  createdAt  DateTime    @default(now())
+
+  @@index([messageId])
+}
+
+model Client {
+  id                String             @id @default(cuid())
+  name              String
+  email             String?
+  phone             String?
+  confidentialDataEncrypted String?
+  status            ClientStatus       @default(ACTIVE)
+  category          ClientCategory     @default(BUSINESS)
+  companyName       String             @default("")
+  enabledServices   String[]           @default([])
+  extraFields       String[]           @default([])
+  addressStreet     String             @default("")
+  addressUnit       String             @default("")
+  addressCity       String             @default("")
+  addressState      String             @default("")
+  addressZip        String             @default("")
+  feinNumber        String             @default("")
+  fileNumber        String             @default("")
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  records           ClientRecord[]
+  bookkeepingEntries BookkeepingEntry[]
+  salesTaxRecords   SalesTaxRecord[]
+  payrollRecords    PayrollRecord[]
+  payrollTaxRecords PayrollTaxRecord[]
+  taxReturns        TaxReturn[]
+  taxDeadlines      TaxDeadline[]
+  tasks             Task[]
+  additionalWorkLogs AdditionalWorkLog[]
+  taxTrackerRecords  TaxTrackerRecord[]
+  franchiseTaxTrackerRecords FranchiseTaxTrackerRecord[]
+  annualReportTrackerRecords AnnualReportTrackerRecord[]
+  bookkeepingCalendarMarks BookkeepingCalendarMark[]
+  bookkeepingRecords BookkeepingRecord[]
+  mailTrackingRecords MailTrackingRecord[]
+  personalNotes       PersonalNote[]
+  documents           ClientDocument[]
+  notes               ClientNote[]
+
+  @@index([category, name])
+  @@index([name])
+  @@index([updatedAt(sort: Desc)])
+}
+
+model ClientDocument {
+  id             String   @id @default(cuid())
+  clientId       String
+  client         Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  fileName       String
+  storageKey     String
+  sizeBytes      Int
+  uploadedById   String
+  uploadedByName String
+  createdAt      DateTime @default(now())
+
+  @@index([clientId, createdAt(sort: Desc)])
+}
+
+model ClientNote {
+  id         String   @id @default(cuid())
+  clientId   String
+  client     Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  body       String
+  authorId   String
+  authorName String
+  authorRole Role
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([clientId, createdAt(sort: Desc)])
+}
+
+model ClientRecord {
+  id               String       @id @default(cuid())
+  clientId         String
+  client           Client       @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  title            String
+  contactName      String?
+  contactEmail     String?
+  contactPhone     String?
+  notes            String?
+  filingStatus     FilingStatus @default(NOT_STARTED)
+  documentRef      String?
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+}
+
+model BookkeepingEntry {
+  id                   String       @id @default(cuid())
+  clientId             String
+  client               Client       @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  period               String
+  revenue              Float        @default(0)
+  expenses             Float        @default(0)
+  dueDate              DateTime?
+  reconciliationStatus FilingStatus @default(NOT_STARTED)
+  notes                String?
+  createdAt            DateTime     @default(now())
+  updatedAt            DateTime     @updatedAt
+  notifications      Notification[]
+}
+
+model BookkeepingCalendarMark {
+  id        String   @id @default(cuid())
+  clientId  String
+  client    Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  year      Int
+  month     Int
+  completed Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([clientId, year, month])
+}
+
+model BookkeepingRecord {
+  id          String                   @id @default(cuid())
+  clientName  String
+  clientId    String?
+  client      Client?                  @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  schedule    BookkeepingSchedule      @default(MONTHLY)
+  dueDate     DateTime?
+  status      BookkeepingRecordStatus  @default(NOT_STARTED)
+  description String?
+  createdAt   DateTime                 @default(now())
+  updatedAt   DateTime                 @updatedAt
+}
+
+model DizaBookkeepingTask {
+  id                    String                      @id @default(cuid())
+  serialNumber          Int                         @unique
+  taskName              String
+  taskDescription       String
+  actionOwner           String
+  informationDependency String
+  informationProvider   String?
+  dueDate               String
+  createdAt             DateTime                    @default(now())
+  updatedAt             DateTime                    @updatedAt
+  monthStatuses          DizaBookkeepingMonthStatus[]
+
+  @@index([serialNumber])
+  @@index([actionOwner])
+}
+
+model DizaBookkeepingMonthStatus {
+  id        String                @id @default(cuid())
+  taskId    String
+  task      DizaBookkeepingTask   @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  year      Int
+  month     Int
+  status    DizaBookkeepingStatus @default(PENDING)
+  createdAt DateTime              @default(now())
+  updatedAt DateTime              @updatedAt
+
+  @@unique([taskId, year, month])
+  @@index([year, month])
+  @@index([status])
+}
+
+model SalesTaxRecord {
+  id              String              @id @default(cuid())
+  clientName      String
+  clientId        String?
+  client          Client?             @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  schedule        BookkeepingSchedule @default(MONTHLY)
+  dueDate         DateTime?
+  st1             Float               @default(0)
+  villageTax      Float               @default(0)
+  foodBeverageTax Float               @default(0)
+  restaurantTax   Float               @default(0)
+  softDrinkTax    Float               @default(0)
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+  notifications   Notification[]
+}
+
+model PayrollRecord {
+  id          String        @id @default(cuid())
+  clientId    String
+  client      Client        @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  paySchedule PaySchedule   @default(MONTHLY)
+  dueDate     DateTime?
+  description String?
+  status      PayrollStatus @default(NOT_STARTED)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  notifications Notification[]
+}
+
+model PayrollTaxRecord {
+  id                String                 @id @default(cuid())
+  clientId          String
+  client            Client                 @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  paySchedule       PaySchedule            @default(MONTHLY)
+  dueDate           DateTime?
+  description       String?
+  status            PayrollStatus          @default(NOT_STARTED)
+  taxWithdrawalDate DateTime?
+  ilWithholding     Float                  @default(0)
+  federal941944943  Float                  @default(0)
+  createdAt         DateTime               @default(now())
+  updatedAt         DateTime               @updatedAt
+  notifications     Notification[]
+}
+
+model TaxReturn {
+  id           String       @id @default(cuid())
+  clientId     String
+  client       Client       @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  taxYear      String
+  returnType   String
+  filingStatus FilingStatus @default(NOT_STARTED)
+  deadlineId   String?
+  deadline     TaxDeadline? @relation(fields: [deadlineId], references: [id], onDelete: SetNull)
+  notes        String?
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+}
+
+model TaxDeadline {
+  id            String            @id @default(cuid())
+  clientId      String
+  client        Client            @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  taxType       String
+  dueDate       DateTime
+  status        TaxDeadlineStatus @default(UPCOMING)
+  notes         String?
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+  taxReturns    TaxReturn[]
+  notifications Notification[]
+
+  @@index([dueDate, status])
+}
+
+model Task {
+  id            String         @id @default(cuid())
+  title         String
+  description   String?
+  status        TaskStatus     @default(PENDING)
+  dueDate       DateTime?
+  assigneeId    String
+  assignee      User           @relation("AssignedTasks", fields: [assigneeId], references: [id], onDelete: Cascade)
+  createdById   String
+  createdBy     User           @relation("CreatedTasks", fields: [createdById], references: [id], onDelete: Cascade)
+  clientId      String?
+  client        Client?        @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  notifications Notification[]
+
+  @@index([assigneeId, status])
+  @@index([dueDate])
+  @@index([createdAt(sort: Desc)])
+}
+
+model Notification {
+  id                 String           @id @default(cuid())
+  userId             String
+  user               User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type               NotificationType
+  title              String
+  message            String
+  read               Boolean          @default(false)
+  cleared            Boolean          @default(false)
+  senderId           String?
+  sender             User?            @relation("TeamNotifySender", fields: [senderId], references: [id], onDelete: SetNull)
+  senderName         String?
+  documentLabel      String?
+  fieldLabel         String?
+  clientName         String?
+  notifyClientId     String?
+  pagePath           String?
+  taskId             String?
+  task               Task?            @relation(fields: [taskId], references: [id], onDelete: SetNull)
+  taxDeadlineId      String?
+  taxDeadline        TaxDeadline?     @relation(fields: [taxDeadlineId], references: [id], onDelete: SetNull)
+  bookkeepingEntryId String?
+  bookkeepingEntry   BookkeepingEntry? @relation(fields: [bookkeepingEntryId], references: [id], onDelete: SetNull)
+  salesTaxRecordId   String?
+  salesTaxRecord     SalesTaxRecord?  @relation(fields: [salesTaxRecordId], references: [id], onDelete: SetNull)
+  payrollRecordId    String?
+  payrollRecord      PayrollRecord?   @relation(fields: [payrollRecordId], references: [id], onDelete: SetNull)
+  payrollTaxRecordId String?
+  payrollTaxRecord   PayrollTaxRecord? @relation(fields: [payrollTaxRecordId], references: [id], onDelete: SetNull)
+  createdAt          DateTime         @default(now())
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([userId, read])
+  @@index([userId, cleared])
+  @@index([userId, type, createdAt(sort: Desc)])
+}
+
+model DeadlineWorkItem {
+  id            String             @id @default(cuid())
+  sourceKey     String             @unique
+  status        DeadlineWorkStatus @default(PENDING)
+  completedById String?
+  completedBy   User?              @relation("DeadlineWorkCompletedBy", fields: [completedById], references: [id], onDelete: SetNull)
+  completedAt   DateTime?
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+
+  @@index([status])
+}
+
+model LoginSession {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  loginAt   DateTime  @default(now())
+  logoutAt  DateTime?
+  ipAddress String?
+
+  @@index([userId, loginAt(sort: Desc)])
+}
+
+model AdditionalWorkLog {
+  id                String   @id @default(cuid())
+  year              Int      @default(2026)
+  sortOrder         Int      @default(0)
+  workDate          String   @default("")
+  personnel         String   @default("")
+  clientName        String   @default("")
+  clientId          String?
+  client            Client?  @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  descriptionOfWork String   @default("")
+  amountPaidByPta   String   @default("")
+  billingStatus     String   @default("")
+  invoiceStatus     String   @default("")
+  invoiceAmountPta  String   @default("")
+  remarks           String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@index([year, sortOrder])
+}
+
+model TaxTrackerRecord {
+  id                    String         @id @default(cuid())
+  kind                  TaxTrackerKind @default(OLD)
+  year                  Int            @default(2026)
+  sortOrder             Int            @default(0)
+  efileDateUsama        String         @default("")
+  efileStatus           String         @default("")
+  recordDate            String         @default("")
+  clientName            String         @default("")
+  clientId              String?
+  client                Client?        @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  taxForm               String         @default("")
+  extension             String         @default("")
+  locationLink          String         @default("")
+  dataEnteredInSoftware String         @default("")
+  enteredBy             String         @default("")
+  tr2025Status          String         @default("")
+  notesByPreparer       String         @default("")
+  invoiceAmount         String         @default("")
+  readyForReview        String         @default("")
+  notesByReviewer       String         @default("")
+  dateOfReview          String         @default("")
+  paymentReceived       String         @default("")
+  returnCompleted       String         @default("")
+  form8879Signed        String         @default("")
+  efilled               String         @default("")
+  createdAt             DateTime       @default(now())
+  updatedAt             DateTime       @updatedAt
+
+  @@index([year, sortOrder])
+  @@index([kind, year, sortOrder])
+  @@index([kind, clientId, year])
+}
+
+model FranchiseTaxTrackerRecord {
+  id              String   @id @default(cuid())
+  year            Int      @default(2026)
+  sortOrder       Int      @default(0)
+  companyName     String   @default("")
+  status          String   @default("")
+  extension       String   @default("")
+  taxpayerNum     String   @default("")
+  webfileNumber   String   @default("")
+  accountStatus   String   @default("")
+  filingStatus    String   @default("")
+  payment         String   @default("")
+  comments        String   @default("")
+  additionalNotes String   @default("")
+  clientId        String?
+  client          Client?  @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([year, sortOrder])
+}
+
+model AnnualReportTrackerRecord {
+  id                 String   @id @default(cuid())
+  year               Int      @default(2026)
+  sortOrder          Int      @default(0)
+  companyName        String   @default("")
+  owner              String   @default("")
+  fileNumber         String   @default("")
+  incorporationDate  String   @default("")
+  lastFiled          String   @default("")
+  status             String   @default("")
+  state              String   @default("")
+  registerAgent      String   @default("")
+  dueDate            String   @default("")
+  notes              String   @default("")
+  clientId           String?
+  client             Client?  @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@index([year, sortOrder])
+}
+
+model PtoStaffBlock {
+  id            String     @id @default(cuid())
+  year          Int
+  sortOrder     Int        @default(0)
+  staffName     String
+  employeeEmail String     @default("")
+  effectiveDate String     @default("")
+  totalHoursMax String     @default("56")
+  totalApplied  String     @default("0")
+  remaining     String     @default("56")
+  entries       PtoEntry[]
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  @@index([year, sortOrder])
+}
+
+model PtoEntry {
+  id         String        @id @default(cuid())
+  blockId    String
+  block      PtoStaffBlock @relation(fields: [blockId], references: [id], onDelete: Cascade)
+  sortOrder  Int           @default(0)
+  ptoDate    String        @default("")
+  hours      String        @default("")
+  approvedBy String        @default("")
+  reason     String        @default("")
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+
+  @@index([blockId, sortOrder])
+}
+
+enum PtoRequestStatus {
+  PENDING
+  APPROVED
+  DENIED
+}
+
+model PtoRequest {
+  id             String           @id @default(cuid())
+  year           Int
+  staffName      String
+  employeeEmail  String
+  requesterName  String
+  requesterEmail String
+  ptoDate        String
+  hours          String
+  reason         String
+  approverName   String
+  status         PtoRequestStatus @default(PENDING)
+  decidedByEmail String?
+  decidedAt      DateTime?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  @@index([year, status, createdAt(sort: Desc)])
+}
+
+model Holiday {
+  id        String   @id @default(cuid())
+  year      Int
+  name      String
+  date      String
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([year, date, name])
+  @@index([year, date])
+}
+
+model CalendarDeadline {
+  id        String   @id @default(cuid())
+  year      Int
+  name      String
+  date      String
+  category  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([year, date, name])
+  @@index([year, date])
+}
+
+model ActivityLog {
+  id          String         @id @default(cuid())
+  userId      String
+  user        User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userName    String
+  userEmail   String
+  userRole    Role
+  action      ActivityAction
+  module      String
+  description String
+  entityId    String?
+  entityLabel String?
+  entityPath  String?
+  createdAt   DateTime       @default(now())
+
+  @@index([createdAt(sort: Desc)])
+}
+
+model ClientChargeSheet {
+  id          String   @id @default(cuid())
+  sortOrder   Int      @default(0)
+  service     String
+  description String   @default("")
+  frequency   String   @default("")
+  startingFee String   @default("")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([sortOrder])
+  @@index([service])
+}
+
+model StateBusinessRegistration {
+  id                 String   @id @default(cuid())
+  sortOrder          Int      @default(0)
+  state              String
+  agencyDepartment   String   @default("")
+  formLink           String   @default("")
+  formPurpose        String   @default("")
+  descriptionWhenUsed String  @default("")
+  filingMethod       String   @default("")
+  filingFee          String   @default("")
+  mailingAddress     String   @default("")
+  processingTime     String   @default("")
+  requiredDocuments  String   @default("")
+  notes              String   @default("")
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@index([sortOrder])
+  @@index([state])
+}
+
+model MailTrackingRecord {
+  id             String   @id @default(cuid())
+  sortOrder      Int      @default(0)
+  mailingDate    String   @default("")
+  clientName     String   @default("")
+  companyName    String   @default("")
+  documentType   String   @default("")
+  description    String   @default("")
+  trackingNumber String   @default("")
+  receivingDate  String   @default("")
+  clientId       String?
+  client         Client?  @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([sortOrder])
+  @@index([clientName])
+  @@index([mailingDate])
+}
+
+model BudgetSubscription {
+  id                 String                   @id @default(cuid())
+  category           String
+  softwareName       String
+  billingFrequency   BudgetBillingFrequency   @default(MONTHLY)
+  monthlyCost        Float                    @default(0)
+  renewalDate        DateTime?
+  status             BudgetSubscriptionStatus @default(ACTIVE)
+  createdAt          DateTime                 @default(now())
+  updatedAt          DateTime                 @updatedAt
+
+  @@index([renewalDate])
+  @@index([category])
+  @@index([softwareName])
+}
+
+model MarketingBudget {
+  id                 String                   @id @default(cuid())
+  category           String
+  softwareName       String
+  billingFrequency   BudgetBillingFrequency   @default(MONTHLY)
+  monthlyCost        Float                    @default(0)
+  renewalDate        DateTime?
+  status             BudgetSubscriptionStatus @default(ACTIVE)
+  createdAt          DateTime                 @default(now())
+  updatedAt          DateTime                 @updatedAt
+
+  @@index([renewalDate])
+  @@index([category])
+  @@index([softwareName])
+}
+
+model CustomTableField {
+  id        String                  @id @default(cuid())
+  module    String
+  clientId  String?
+  name      String
+  type      String                  @default("TEXT")
+  options   String?
+  sortOrder Int                     @default(0)
+  createdAt DateTime                @default(now())
+  updatedAt DateTime                @updatedAt
+  values    CustomTableFieldValue[]
+
+  @@index([module, clientId])
+}
+
+model CustomTableFieldValue {
+  id        String           @id @default(cuid())
+  fieldId   String
+  field     CustomTableField @relation(fields: [fieldId], references: [id], onDelete: Cascade)
+  recordId  String
+  value     String           @default("")
+  updatedAt DateTime         @updatedAt
+
+  @@unique([fieldId, recordId])
+  @@index([recordId])
+}
+
+model PersonalTodo {
+  id          String               @id @default(cuid())
+  userId      String
+  user        User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title       String
+  description String?
+  dueDate     DateTime?
+  priority    PersonalTodoPriority @default(MEDIUM)
+  status      PersonalTodoStatus   @default(PENDING)
+  createdAt   DateTime             @default(now())
+  updatedAt   DateTime             @updatedAt
+  completedAt DateTime?
+
+  @@index([userId, status])
+  @@index([userId, dueDate])
+  @@index([userId, createdAt(sort: Desc)])
+}
+
+model PersonalNote {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  content   String
+  isPinned  Boolean  @default(false)
+  clientId  String?
+  client    Client?  @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId, isPinned, updatedAt(sort: Desc)])
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([clientId])
+}
+
+model WorkHistoryEntry {
+  id                String                @id @default(cuid())
+  userId            String
+  user              User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  actionType        WorkHistoryActionType
+  actionDescription String
+  entityType        String?
+  entityId          String?
+  entityName        String?
+  entityPath        String?
+  metadata          Json?
+  createdAt         DateTime              @default(now())
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([userId, actionType])
+}

@@ -1,0 +1,21 @@
+DELETE FROM "Notification" WHERE "salesTaxRecordId" IS NOT NULL;
+DELETE FROM "SalesTaxRecord";
+
+ALTER TABLE "SalesTaxRecord" ADD COLUMN "clientName" TEXT;
+ALTER TABLE "SalesTaxRecord" ADD COLUMN "schedule" "BookkeepingSchedule" NOT NULL DEFAULT 'MONTHLY';
+ALTER TABLE "SalesTaxRecord" ADD COLUMN "st1" DOUBLE PRECISION NOT NULL DEFAULT 0;
+ALTER TABLE "SalesTaxRecord" ADD COLUMN "villageTax" DOUBLE PRECISION NOT NULL DEFAULT 0;
+ALTER TABLE "SalesTaxRecord" ADD COLUMN "foodBeverageTax" DOUBLE PRECISION NOT NULL DEFAULT 0;
+ALTER TABLE "SalesTaxRecord" ADD COLUMN "restaurantTax" DOUBLE PRECISION NOT NULL DEFAULT 0;
+ALTER TABLE "SalesTaxRecord" ADD COLUMN "softDrinkTax" DOUBLE PRECISION NOT NULL DEFAULT 0;
+
+ALTER TABLE "SalesTaxRecord" ALTER COLUMN "clientId" DROP NOT NULL;
+
+ALTER TABLE "SalesTaxRecord" DROP COLUMN "period";
+ALTER TABLE "SalesTaxRecord" DROP COLUMN "taxableAmount";
+ALTER TABLE "SalesTaxRecord" DROP COLUMN "taxOwed";
+ALTER TABLE "SalesTaxRecord" DROP COLUMN "filingDate";
+ALTER TABLE "SalesTaxRecord" DROP COLUMN "status";
+ALTER TABLE "SalesTaxRecord" DROP COLUMN "notes";
+
+ALTER TABLE "SalesTaxRecord" ALTER COLUMN "clientName" SET NOT NULL;

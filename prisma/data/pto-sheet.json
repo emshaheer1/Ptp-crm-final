@@ -1,0 +1,296 @@
+{
+  "policyTitle": "PTO (Paid Time Off Policy) for Premium Tax Accounting Staff starting 2025",
+  "policyLines": [
+    "[10:23 AM, 1/23/2025] Usama: Starting January 2025, We are implementing a PTO System (Paid Time Off) - All Employees who have worked with us for over 120 days (4 months) will begin accruing Paid Time Hours of 7 days or 56 Hours in a year. These will be like paid vacations, and can also be used for sick days or personal days off -",
+    "[10:24 AM, 1/23/2025] Usama: Lovina and Dawood will start accruing them in April -",
+    "[10:24 AM, 1/23/2025] Usama: Rest Rafiq Bhai, Saira, Neelam and Masooma are all part of it -",
+    "[10:25 AM, 1/23/2025] Usama: Please try to submit request for vacation at least 2 weeks before - For sick Days - I know it can not be an early request ;) lol",
+    "[10:29 AM, 1/23/2025] Usama: Other than that - We will give the following days paid days off:",
+    "1) New Year",
+    "2) 4th of July",
+    "3) Christmas Day",
+    "4) Eid Ul- Fitr",
+    "5) Eid Ul Adha",
+    "6) 9th Day of Moharram",
+    "7) 10th Moharram",
+    "Please private me privately if you have any questions or concern"
+  ],
+  "paidHolidays": [
+    "New Year",
+    "4th of July",
+    "Christmas Day",
+    "Eid Ul-Fitr",
+    "Eid Ul Adha",
+    "9th Day of Moharram",
+    "10th Moharram"
+  ],
+  "years": {
+    "2025": [
+      {
+        "year": 2025,
+        "staffName": "Rafiq Makhani",
+        "effectiveDate": "01/01/2025",
+        "sortOrder": 1,
+        "totalHoursMax": "56",
+        "totalApplied": "84",
+        "remaining": "-28",
+        "entries": [
+          {
+            "sortOrder": 1,
+            "ptoDate": "04/21/2025",
+            "hours": "8",
+            "approvedBy": "UM",
+            "reason": ""
+          },
+          {
+            "sortOrder": 2,
+            "ptoDate": "04/22/2025",
+            "hours": "8",
+            "approvedBy": "UM",
+            "reason": ""
+          },
+          {
+            "sortOrder": 3,
+            "ptoDate": "05/16",
+            "hours": "4",
+            "approvedBy": "UM - Doctor",
+            "reason": ""
+          },
+          {
+            "sortOrder": 4,
+            "ptoDate": "05/09 & 05/12",
+            "hours": "16",
+            "approvedBy": "Vacation",
+            "reason": ""
+          },
+          {
+            "sortOrder": 5,
+            "ptoDate": "11/10/2025",
+            "hours": "8",
+            "approvedBy": "Deedar (Religious)",
+            "reason": ""
+          },
+          {
+            "sortOrder": 6,
+            "ptoDate": "11/17 - 11/21",
+            "hours": "40",
+            "approvedBy": "Vacation",
+            "reason": ""
+          }
+        ]
+      },
+      {
+        "year": 2025,
+        "staffName": "Neelam",
+        "effectiveDate": "01/01/2025",
+        "sortOrder": 2,
+        "totalHoursMax": "56",
+        "totalApplied": "168",
+        "remaining": "-112",
+        "entries": [
+          {
+            "sortOrder": 1,
+            "ptoDate": "01/20/2025",
+            "hours": "8",
+            "approvedBy": "UM",
+            "reason": ""
+          },
+          {
+            "sortOrder": 2,
+            "ptoDate": "11/12/2025",
+            "hours": "104",
+            "approvedBy": "UM",
+            "reason": "(13 WD)11/12/2025 - 11/30/2025"
+          },
+          {
+            "sortOrder": 3,
+            "ptoDate": "12/1/2025",
+            "hours": "56",
+            "approvedBy": "UM",
+            "reason": "(7WD)12/01/2025 - 12/10/2025"
+          }
+        ]
+      },
+      {
+        "year": 2025,
+        "staffName": "Dawood",
+        "effectiveDate": "04/30/2025",
+        "sortOrder": 4,
+        "totalHoursMax": "56",
+        "totalApplied": "0",
+        "remaining": "56",
+        "entries": []
+      },
+      {
+        "year": 2025,
+        "staffName": "Saira",
+        "effectiveDate": "01/01/2025",
+        "sortOrder": 1,
+        "totalHoursMax": "56",
+        "totalApplied": "117",
+        "remaining": "-61",
+        "entries": [
+          {
+            "sortOrder": 1,
+            "ptoDate": "01/15/2025",
+            "hours": "8",
+            "approvedBy": "UM",
+            "reason": ""
+          },
+          {
+            "sortOrder": 2,
+            "ptoDate": "01/17/2025",
+            "hours": "8",
+            "approvedBy": "UM",
+            "reason": ""
+          },
+          {
+            "sortOrder": 3,
+            "ptoDate": "02/15/2025",
+            "hours": "8",
+            "approvedBy": "Uncalled Saturday off",
+            "reason": ""
+          },
+          {
+            "sortOrder": 4,
+            "ptoDate": "04/18/2025",
+            "hours": "8",
+            "approvedBy": "Good friday",
+            "reason": ""
+          },
+          {
+            "sortOrder": 5,
+            "ptoDate": "03/25-04/02/25",
+            "hours": "40",
+            "approvedBy": "Off - Eid not included",
+            "reason": ""
+          },
+          {
+            "sortOrder": 6,
+            "ptoDate": "05/05/2025",
+            "hours": "8",
+            "approvedBy": "Class Activity Day",
+            "reason": ""
+          },
+          {
+            "sortOrder": 7,
+            "ptoDate": "05/01/2025",
+            "hours": "4",
+            "approvedBy": "Class",
+            "reason": ""
+          },
+          {
+            "sortOrder": 8,
+            "ptoDate": "05/19-05/21",
+            "hours": "24",
+            "approvedBy": "Sick day",
+            "reason": ""
+          },
+          {
+            "sortOrder": 9,
+            "ptoDate": "06/02/2025",
+            "hours": "8",
+            "approvedBy": "Exam",
+            "reason": ""
+          },
+          {
+            "sortOrder": 10,
+            "ptoDate": "06/03/2025",
+            "hours": "1",
+            "approvedBy": "Late start",
+            "reason": ""
+          },
+          {
+            "sortOrder": 11,
+            "ptoDate": "06/16-06/20",
+            "hours": "",
+            "approvedBy": "",
+            "reason": ""
+          }
+        ]
+      }
+    ],
+    "2026": [
+      {
+        "year": 2026,
+        "staffName": "Dawood",
+        "effectiveDate": "01/01/2026",
+        "sortOrder": 1,
+        "totalHoursMax": "56",
+        "totalApplied": "16",
+        "remaining": "40",
+        "entries": [
+          {
+            "sortOrder": 1,
+            "ptoDate": "01/22/2026",
+            "hours": "8",
+            "approvedBy": "UM",
+            "reason": ""
+          },
+          {
+            "sortOrder": 2,
+            "ptoDate": "01/23/2026",
+            "hours": "8",
+            "approvedBy": "UM",
+            "reason": ""
+          }
+        ]
+      },
+      {
+        "year": 2026,
+        "staffName": "Samiya Khan",
+        "effectiveDate": "10/06/2026",
+        "sortOrder": 2,
+        "totalHoursMax": "56",
+        "totalApplied": "0",
+        "remaining": "56",
+        "entries": []
+      },
+      {
+        "year": 2026,
+        "staffName": "Rafiq Makhani",
+        "effectiveDate": "01/01/2026",
+        "sortOrder": 3,
+        "totalHoursMax": "56",
+        "totalApplied": "0",
+        "remaining": "56",
+        "entries": []
+      },
+      {
+        "year": 2026,
+        "staffName": "Anjali",
+        "effectiveDate": "01/01/2026",
+        "sortOrder": 4,
+        "totalHoursMax": "56",
+        "totalApplied": "0",
+        "remaining": "56",
+        "entries": []
+      },
+      {
+        "year": 2026,
+        "staffName": "Neelam",
+        "effectiveDate": "01/01/2026",
+        "sortOrder": 5,
+        "totalHoursMax": "56",
+        "totalApplied": "12",
+        "remaining": "44",
+        "entries": [
+          {
+            "sortOrder": 1,
+            "ptoDate": "02/05/2026",
+            "hours": "4",
+            "approvedBy": "UM",
+            "reason": ""
+          },
+          {
+            "sortOrder": 2,
+            "ptoDate": "02/06/2026",
+            "hours": "8",
+            "approvedBy": "UM",
+            "reason": "Bhawalpur"
+          }
+        ]
+      }
+    ]
+  }
+}

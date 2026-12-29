@@ -1,0 +1,1 @@
+ALTER TABLE "CustomTableField" ADD COLUMN IF NOT EXISTS "options" TEXT;
