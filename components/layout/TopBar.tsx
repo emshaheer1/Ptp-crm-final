@@ -73,8 +73,8 @@ export function TopBar() {
           <LoadingOverlay message="Logging out" minHeight="min-h-0" />
         </div>
       )}
-      <header className="relative z-40 mx-3 mt-3 flex h-16 items-center justify-between rounded-xl border border-[#e4e7ec] bg-white px-4 shadow-[var(--shadow-card)] sm:px-5">
-      <div className="relative z-50 flex max-w-xl flex-1 items-center">
+      <header className="relative z-[80] mx-3 mt-3 flex h-16 items-center justify-between overflow-visible rounded-xl border border-[#e4e7ec] bg-white px-4 shadow-[var(--shadow-card)] sm:px-5">
+      <div className="relative z-[90] flex max-w-xl flex-1 items-center overflow-visible">
         <GlobalSearch />
       </div>
 

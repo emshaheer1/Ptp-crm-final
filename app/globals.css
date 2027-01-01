@@ -1594,6 +1594,11 @@ html[data-theme="glass"] .hover\:bg-\[\#fde8e4\]:hover {
   color: #ffd5d0 !important;
 }
 
+.global-search-menu {
+  background: #ffffff;
+  color: #101828;
+}
+
 html[data-theme="glass"] .crm-menu {
   background: rgba(14, 14, 16, 0.96) !important;
   color: #f5f5f7 !important;
@@ -1601,6 +1606,40 @@ html[data-theme="glass"] .crm-menu {
   -webkit-backdrop-filter: blur(24px) saturate(1.5);
   backdrop-filter: blur(24px) saturate(1.5);
 }
+
+html[data-theme="glass"] .global-search-menu,
+html[data-theme="glass"] .global-search-menu.bg-card {
+  background: #121214 !important;
+  background-color: #121214 !important;
+  color: #f5f5f7 !important;
+  border-color: rgba(255, 255, 255, 0.18) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+html[data-theme="glass"] .global-search-menu .text-ink,
+html[data-theme="glass"] .global-search-menu .text-muted-foreground {
+  color: inherit;
+}
+
+html[data-theme="glass"] .global-search-menu .text-ink {
+  color: #f5f5f7 !important;
+}
+
+html[data-theme="glass"] .global-search-menu .text-muted-foreground {
+  color: rgba(255, 255, 255, 0.64) !important;
+}
+
+html[data-theme="glass"] .global-search-menu .text-primary,
+html[data-theme="glass"] .global-search-menu svg {
+  color: #9be7b5 !important;
+}
+
+html[data-theme="glass"] .global-search-menu [aria-selected="true"],
+html[data-theme="glass"] .global-search-menu button:hover {
+  background: rgba(255, 255, 255, 0.1) !important;
+}
+
 
 html[data-theme="glass"] .crm-menu .bg-card,
 html[data-theme="glass"] .crm-menu .bg-white {

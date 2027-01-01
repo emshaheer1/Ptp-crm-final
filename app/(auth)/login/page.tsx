@@ -104,6 +104,28 @@ function WrittenPoints() {
   );
 }
 
+function DeveloperCredit({
+  className,
+  linkClassName,
+}: {
+  className: string;
+  linkClassName: string;
+}) {
+  return (
+    <p className={className}>
+      Developed by{" "}
+      <a
+        href="https://myportfolio.amplify.app/"
+        target="_blank"
+        rel="noopener noreferrer"
+        className={linkClassName}
+      >
+        Muhammad Shaheer
+      </a>
+    </p>
+  );
+}
+
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -191,9 +213,15 @@ function LoginForm() {
           <WrittenPoints />
         </div>
 
-        <p className="text-[12px] text-white/35">
-          © {new Date().getFullYear()} Premium Tax Planners. All rights reserved.
-        </p>
+        <div>
+          <p className="text-[12px] text-white/35">
+            © {new Date().getFullYear()} Premium Tax Planners. All rights reserved.
+          </p>
+          <DeveloperCredit
+            className="mt-1.5 text-[12px] text-white/35"
+            linkClassName="font-medium text-white/70 underline-offset-2 hover:text-white hover:underline"
+          />
+        </div>
       </aside>
 
       {/* Form panel */}
@@ -330,9 +358,15 @@ function LoginForm() {
             </div>
           </div>
 
-          <p className="mt-12 text-center text-[12px] text-slate-400 lg:hidden">
-            © {new Date().getFullYear()} Premium Tax Planners
-          </p>
+          <div className="mt-12 text-center lg:hidden">
+            <p className="text-[12px] text-slate-400">
+              © {new Date().getFullYear()} Premium Tax Planners
+            </p>
+            <DeveloperCredit
+              className="mt-1.5 text-[12px] text-slate-400"
+              linkClassName="font-medium text-[#1b5c40] underline-offset-2 hover:underline"
+            />
+          </div>
         </div>
       </main>
     </div>

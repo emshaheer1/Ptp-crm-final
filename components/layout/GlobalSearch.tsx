@@ -4,7 +4,8 @@ import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { Building2, FileText, Search, User } from "lucide-react";
 import { Role } from "@prisma/client";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { createPortal } from "react-dom";
 import { Input } from "@/components/ui/input";
 import { searchNavigation } from "@/lib/global-search";
 import { notifyNavigationStart } from "@/lib/navigation-events";
@@ -22,11 +23,14 @@ export function GlobalSearch() {
   const router = useRouter();
   const { data: session } = useSession();
   const containerRef = useRef<HTMLDivElement>(null);
+  const dropdownRef = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const [clients, setClients] = useState<ClientResult[]>([]);
   const [loadingClients, setLoadingClients] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  const [menuStyle, setMenuStyle] = useState<CSSProperties>({});
 
   const accessUser = session?.user;
   const isAdmin = accessUser?.role === Role.ADMIN;
@@ -77,8 +81,16 @@ export function GlobalSearch() {
   }, [query, pageResults.length, clients.length]);
 
   useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
-      if (!containerRef.current?.contains(event.target as Node)) {
+      const target = event.target as Node;
+      if (
+        !containerRef.current?.contains(target) &&
+        !dropdownRef.current?.contains(target)
+      ) {
         setOpen(false);
       }
     }
@@ -89,6 +101,31 @@ export function GlobalSearch() {
 
   const totalResults = pageResults.length + clients.length;
   const showDropdown = open && query.trim().length > 0;
+
+  useEffect(() => {
+    if (!showDropdown) return;
+
+    function updateMenuPosition() {
+      const anchor = containerRef.current;
+      if (!anchor) return;
+      const rect = anchor.getBoundingClientRect();
+      setMenuStyle({
+        position: "fixed",
+        top: rect.bottom + 8,
+        left: rect.left,
+        width: rect.width,
+        zIndex: 220,
+      });
+    }
+
+    updateMenuPosition();
+    window.addEventListener("resize", updateMenuPosition);
+    window.addEventListener("scroll", updateMenuPosition, true);
+    return () => {
+      window.removeEventListener("resize", updateMenuPosition);
+      window.removeEventListener("scroll", updateMenuPosition, true);
+    };
+  }, [showDropdown, query, totalResults]);
 
   function navigate(href: string) {
     notifyNavigationStart(href);
@@ -140,7 +177,7 @@ export function GlobalSearch() {
   }
 
   return (
-    <div ref={containerRef} className="relative z-50 w-full">
+    <div ref={containerRef} className="relative z-[90] w-full">
       <div className="relative">
         <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <Input
@@ -160,100 +197,105 @@ export function GlobalSearch() {
         />
       </div>
 
-      {showDropdown && (
-        <div
-          id="global-search-results"
-          className="absolute left-0 top-full z-[100] mt-2 max-h-[min(24rem,70vh)] w-full overflow-y-auto rounded-xl border border-border bg-card shadow-[var(--shadow-elevated)]"
-          role="listbox"
-        >
-          {pageResults.length > 0 && (
-            <div className="p-1">
-              <p className="px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                Pages
-              </p>
-              {pageResults.map((page, index) => {
-                const isActive = activeIndex === index;
-                return (
-                  <button
-                    key={page.id}
-                    type="button"
-                    role="option"
-                    aria-selected={isActive}
-                    className={cn(
-                      "flex w-full items-start gap-3 rounded-md px-3 py-2 text-left text-sm transition-colors",
-                      isActive ? "bg-brand-soft" : "hover:bg-canvas-soft",
-                    )}
-                    onMouseEnter={() => setActiveIndex(index)}
-                    onClick={() => handleSelectPage(page.href)}
-                  >
-                    <FileText className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                    <span className="min-w-0">
-                      <span className="block font-medium text-ink">{page.title}</span>
-                      <span className="block text-xs text-muted-foreground">{page.section}</span>
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          )}
-
-          {(clients.length > 0 || loadingClients) && (
-            <div className="border-t p-1">
-              <p className="px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                Clients
-              </p>
-              {loadingClients && clients.length === 0 && (
-                <p className="px-3 py-2 text-sm text-muted-foreground">Searching clients...</p>
-              )}
-              {clients.map((client, index) => {
-                const resultIndex = pageResults.length + index;
-                const isActive = activeIndex === resultIndex;
-                return (
-                  <button
-                    key={client.id}
-                    type="button"
-                    role="option"
-                    aria-selected={isActive}
-                    className={cn(
-                      "flex w-full items-start gap-3 rounded-md px-3 py-2 text-left text-sm transition-colors",
-                      isActive ? "bg-brand-soft" : "hover:bg-canvas-soft",
-                    )}
-                    onMouseEnter={() => setActiveIndex(resultIndex)}
-                    onClick={() => handleSelectClient(client.id)}
-                  >
-                    <Building2 className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
-                    <span className="min-w-0">
-                      <span className="block font-semibold text-ink">
-                        {formatTableName(client.name)}
-                      </span>
-                      {client.email ? (
-                        <span className="block truncate text-xs text-muted-foreground">
-                          {formatTableEmail(client.email)}
+      {mounted && showDropdown && typeof menuStyle.top === "number"
+        ? createPortal(
+            <div
+              ref={dropdownRef}
+              id="global-search-results"
+              className="global-search-menu crm-menu max-h-[min(24rem,70vh)] overflow-y-auto rounded-xl border border-border bg-card shadow-[var(--shadow-elevated)]"
+              style={menuStyle}
+              role="listbox"
+            >
+              {pageResults.length > 0 && (
+                <div className="p-1">
+                  <p className="px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                    Pages
+                  </p>
+                  {pageResults.map((page, index) => {
+                    const isActive = activeIndex === index;
+                    return (
+                      <button
+                        key={page.id}
+                        type="button"
+                        role="option"
+                        aria-selected={isActive}
+                        className={cn(
+                          "flex w-full items-start gap-3 rounded-md px-3 py-2 text-left text-sm leading-snug transition-colors",
+                          isActive ? "bg-brand-soft" : "hover:bg-canvas-soft",
+                        )}
+                        onMouseEnter={() => setActiveIndex(index)}
+                        onClick={() => handleSelectPage(page.href)}
+                      >
+                        <FileText className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                        <span className="min-w-0">
+                          <span className="block font-medium text-ink">{page.title}</span>
+                          <span className="mt-0.5 block text-xs text-muted-foreground">{page.section}</span>
                         </span>
-                      ) : (
-                        <span className="block text-xs text-muted-foreground">Client profile</span>
-                      )}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          )}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
 
-          {!loadingClients && totalResults === 0 && (
-            <div className="px-4 py-6 text-center text-sm text-muted-foreground">
-              <User className="mx-auto mb-2 h-5 w-5 opacity-50" />
-              No pages or clients found for &quot;{query.trim()}&quot;
-            </div>
-          )}
+              {(clients.length > 0 || loadingClients) && (
+                <div className="border-t p-1">
+                  <p className="px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                    Clients
+                  </p>
+                  {loadingClients && clients.length === 0 && (
+                    <p className="px-3 py-2 text-sm text-muted-foreground">Searching clients...</p>
+                  )}
+                  {clients.map((client, index) => {
+                    const resultIndex = pageResults.length + index;
+                    const isActive = activeIndex === resultIndex;
+                    return (
+                      <button
+                        key={client.id}
+                        type="button"
+                        role="option"
+                        aria-selected={isActive}
+                        className={cn(
+                          "flex w-full items-start gap-3 rounded-md px-3 py-2 text-left text-sm leading-snug transition-colors",
+                          isActive ? "bg-brand-soft" : "hover:bg-canvas-soft",
+                        )}
+                        onMouseEnter={() => setActiveIndex(resultIndex)}
+                        onClick={() => handleSelectClient(client.id)}
+                      >
+                        <Building2 className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
+                        <span className="min-w-0">
+                          <span className="block font-semibold text-ink">
+                            {formatTableName(client.name)}
+                          </span>
+                          {client.email ? (
+                            <span className="mt-0.5 block truncate text-xs text-muted-foreground">
+                              {formatTableEmail(client.email)}
+                            </span>
+                          ) : (
+                            <span className="mt-0.5 block text-xs text-muted-foreground">Client profile</span>
+                          )}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
 
-          {totalResults > 0 && (
-            <div className="border-t px-3 py-2 text-[11px] text-muted-foreground">
-              Use ↑ ↓ to navigate, Enter to open
-            </div>
-          )}
-        </div>
-      )}
+              {!loadingClients && totalResults === 0 && (
+                <div className="px-4 py-6 text-center text-sm text-muted-foreground">
+                  <User className="mx-auto mb-2 h-5 w-5 opacity-50" />
+                  No pages or clients found for &quot;{query.trim()}&quot;
+                </div>
+              )}
+
+              {totalResults > 0 && (
+                <div className="border-t px-3 py-2 text-[11px] text-muted-foreground">
+                  Use ↑ ↓ to navigate, Enter to open
+                </div>
+              )}
+            </div>,
+            document.body,
+          )
+        : null}
     </div>
   );
 }
